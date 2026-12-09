@@ -72,5 +72,11 @@ current viewport.
 ## Links
 
 - Mint: https://mint.gg
+- [Mint Online 3D Modeler](https://mint.gg/online-3d-modeler) — generate and revise PBR GLB models in the browser
+- [Browser Blender Alternative & Quick 3D Tools](https://mint.gg/blender-alternative)
+- [Free CC0 3D Models for Blender](https://mint.gg/free-3d-models/for/blender)
+- [Import GLB in Blender Guide](https://mint.gg/guides/import-glb-in-blender)
+- [Blender MCP vs Mint MCP](https://mint.gg/guides/blender-mcp)
+- [Free Browser 3D Viewer & Converter](https://mint.gg/3d-viewer)
 - Kiri Engine 3DGS Render:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
