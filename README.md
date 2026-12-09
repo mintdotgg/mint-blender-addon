@@ -74,6 +74,8 @@ current viewport.
 - Mint: https://mint.gg
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
+- Blender realistic prop 3D prompt templates: https://mint.gg/prompts/blender-photorealistic-prop-prompts
+- AI 3D Prompt Library (1,200 free Basic + 600 Premium PBR blueprints): https://mint.gg/prompts
 - Free CC0 GLB 3D models (direct download, no account): https://mint.gg/free-3d-models?ref=github-mint-blender-addon
 - Connect Mint MCP to Claude, ChatGPT, Codex & Cursor: https://docs.mint.gg/integrations/mcp
 - What is a GLB file?: https://docs.mint.gg/guides/what-is-a-glb-file
