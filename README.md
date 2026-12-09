@@ -72,6 +72,9 @@ current viewport.
 ## Links
 
 - Mint: https://mint.gg
+- Best AI 3D Model Generator Right Now (Dec 2026): https://mint.gg/best-ai-3d-model-generators
+- Meshy vs Tripo vs Rodin vs Hunyuan3D vs Mint Modeler: https://mint.gg/compare/meshy-vs-tripo-vs-rodin-vs-hunyuan3d
+- Measured 4-generator ISS GLB study: https://mint.gg/compare/mint-vs-meshy-tripo-rodin
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
 - Blender realistic prop 3D prompt templates: https://mint.gg/prompts/blender-photorealistic-prop-prompts
