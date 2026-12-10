@@ -79,7 +79,7 @@ current viewport.
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
 - Blender realistic prop 3D prompt templates: https://mint.gg/prompts/blender-photorealistic-prop-prompts
 - AI 3D Prompt Library (1,200 free Basic + 600 Premium PBR blueprints): https://mint.gg/prompts
-- Free CC0 3D models for Blender (direct GLB, FBX, OBJ, STL & USDZ, no account): https://mint.gg/free-3d-models-for-blender (all 8,900+ models: https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
+- Free CC0 3D models for Blender (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): https://mint.gg/free-3d-models-for-blender (all 8,900+ models: https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
 - Connect Mint MCP to Claude, ChatGPT, Codex & Cursor: https://docs.mint.gg/integrations/mcp
 - What is a GLB file?: https://docs.mint.gg/guides/what-is-a-glb-file
 - Kiri Engine 3DGS Render:
