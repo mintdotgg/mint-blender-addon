@@ -165,7 +165,7 @@ class ImporterTest(unittest.TestCase):
 
     def test_import_model_rejects_non_importable_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(ImportUnsupportedError):
+            with self.assertRaises(ImportUnsupportedError) as ctx:
                 import_model_asset(
                     {
                         "id": "model_raw",
@@ -175,6 +175,8 @@ class ImporterTest(unittest.TestCase):
                     AssetCache(Path(tmp)),
                     bpy_module=FakeBpy(),
                 )
+            self.assertIn("Refresh", str(ctx.exception))
+            self.assertIn("https://mint.gg/assets", str(ctx.exception))
 
 
 if __name__ == "__main__":

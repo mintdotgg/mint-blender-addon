@@ -703,6 +703,7 @@ class UiTest(unittest.TestCase):
                 store,
                 callback,
                 FakeController(),
+                ui_module.RUNTIME_STATE.begin_connection_attempt(),
             )
 
             self.assertEqual(callback.expected_state, "state_123")
@@ -717,6 +718,48 @@ class UiTest(unittest.TestCase):
             ui_module.RUNTIME_STATE = original_state
             ui_module.exchange_authorization_code = original_exchange
             ui_module.MintBlenderClient = original_client
+
+    def test_empty_assets_shows_onboarding_cta_when_signed_out_and_signed_in(self):
+        signed_out = AssetBrowserState()
+        layout_out = FakeLayout()
+        draw_asset_browser(layout_out, signed_out)
+        self.assertIn("Sign in above to load your Mint assets.", layout_out.labels)
+        open_ops_out = [op for op in layout_out.operators if op.operator_id == "wm.url_open"]
+        self.assertEqual(
+            [op.url for op in open_ops_out],
+            [
+                ui_module.MINT_CREATE_URL,
+                ui_module.MINT_FREE_LIBRARY_URL,
+                ui_module.MINT_API_KEYS_URL,
+            ],
+        )
+
+        signed_in = AssetBrowserState()
+        signed_in.access_token = "token_123"
+        layout_in = FakeLayout()
+        draw_asset_browser(layout_in, signed_in)
+        self.assertIn(
+            "No 3D models yet. Generate one on Mint, then click Refresh.",
+            layout_in.labels,
+        )
+        open_ops_in = [op for op in layout_in.operators if op.operator_id == "wm.url_open"]
+        self.assertEqual(
+            [op.url for op in open_ops_in],
+            [ui_module.MINT_CREATE_URL, ui_module.MINT_FREE_LIBRARY_URL],
+        )
+
+    def test_account_error_status_shows_troubleshooting_guide_link(self):
+        state = AssetBrowserState()
+        state.status = "Refresh failed: Reconnect Mint"
+        layout = FakeLayout()
+        draw_asset_browser(layout, state)
+        help_ops = [
+            op
+            for op in layout.operators
+            if op.operator_id == "wm.url_open" and op.text == "Setup & Troubleshooting Guide"
+        ]
+        self.assertEqual(len(help_ops), 1)
+        self.assertEqual(help_ops[0].url, ui_module.MINT_BLENDER_DOCS_URL)
 
 
 if __name__ == "__main__":

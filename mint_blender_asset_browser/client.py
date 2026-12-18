@@ -66,6 +66,13 @@ class MintBlenderClient:
             )
         except urllib.error.HTTPError as error:
             raise self._api_error_from_response(error) from error
+        except urllib.error.URLError as error:
+            raise MintApiError(
+                0,
+                "Could not reach Mint (%s). Check your internet connection and click Refresh, "
+                "or see https://docs.mint.gg/integrations/blender-addon"
+                % (error.reason or error),
+            ) from error
         status = getattr(response, "status", 200)
         body = response.read().decode("utf-8")
         data = json.loads(body) if body else {}
@@ -103,6 +110,13 @@ class MintBlenderClient:
             )
         except urllib.error.HTTPError as error:
             raise self._api_error_from_response(error) from error
+        except urllib.error.URLError as error:
+            raise MintApiError(
+                0,
+                "Could not reach Mint (%s). Check your internet connection and click Refresh, "
+                "or see https://docs.mint.gg/integrations/blender-addon"
+                % (error.reason or error),
+            ) from error
         status = getattr(response, "status", 200)
         raw_body = response.read().decode("utf-8")
         data = json.loads(raw_body) if raw_body else {}
@@ -122,7 +136,11 @@ class MintBlenderClient:
             data = {}
         detail = data.get("detail") if isinstance(data, dict) else None
         title = data.get("title") if isinstance(data, dict) else None
-        return MintApiError(status, detail or title or "Mint API request failed")
+        how_to_fix = data.get("how_to_fix") if isinstance(data, dict) else None
+        message = detail or title or "Mint API request failed"
+        if isinstance(how_to_fix, str) and how_to_fix.strip() and how_to_fix.strip() not in message:
+            message = "%s (%s)" % (message, how_to_fix.strip())
+        return MintApiError(status, message)
 
     def me(self, access_token: str) -> Dict[str, Any]:
         return self._get("me", access_token)
@@ -165,9 +183,6 @@ class MintBlenderClient:
 
     def get_model(self, access_token: str, model_id: str) -> Dict[str, Any]:
         return self._get("models/%s" % urllib.parse.quote(model_id, safe=""), access_token)
-
-    def get_world(self, access_token: str, world_id: str) -> Dict[str, Any]:
-        return self._get("worlds/%s" % urllib.parse.quote(world_id, safe=""), access_token)
 
     def export_world_ply(self, access_token: str, world_id: str) -> Dict[str, Any]:
         quoted_world_id = urllib.parse.quote(world_id, safe="")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from pathlib import Path
 
@@ -25,8 +26,14 @@ class AssetCache:
     def write_bytes(self, asset_id: str, url: str, data: bytes, extension: str = ".glb") -> Path:
         path = self.path_for(asset_id, url, extension)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        tmp_path = path.with_name(".%s.%d.tmp" % (path.name, os.getpid()))
+        tmp_path.write_bytes(data)
+        os.replace(tmp_path, path)
         return path
 
     def exists(self, asset_id: str, url: str, extension: str = ".glb") -> bool:
-        return self.path_for(asset_id, url, extension).exists()
+        path = self.path_for(asset_id, url, extension)
+        try:
+            return path.exists() and path.stat().st_size > 0
+        except OSError:
+            return False

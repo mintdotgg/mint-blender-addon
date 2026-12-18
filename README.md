@@ -1,15 +1,21 @@
 # Mint Blender Add-on
 
-Browse and import your Mint AI generated assets directly inside Blender.
+Search and import 8,500+ free CC0 3D models, and your own Mint AI generated
+assets, directly inside Blender.
 
-The Mint add-on adds a small Mint panel to Blender's 3D View sidebar. After you
-connect your Mint account, you can browse your generated models, worlds, and
-asset packs, then import supported assets into the current Blender scene.
+The Mint add-on adds a small Mint panel to Blender's 3D View sidebar:
+
+- **Free CC0 Library** (no account): search Mint's free CC0 1.0 model library
+  by name, category or style, for example `realistic car`, `oak tree` or
+  `office chair`, and click `Import GLB`. Free for any use, including
+  commercial projects, with no attribution required.
+- **My Mint Assets** (Mint account): browse your generated models, worlds, and
+  asset packs, then import supported assets into the current Blender scene.
 
 ## Requirements
 
 - Blender 4.2 or newer
-- A Mint account: https://mint.gg
+- A Mint account: https://mint.gg (new accounts include 5,000 free Welcome Credits, no credit card required)
 - Kiri Engine 3DGS Render for viewing Mint world splats:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
 
@@ -39,7 +45,17 @@ models, you can skip this section.
 4. Click `Install` when Blender prompts you.
 5. Enable `Kiri Engine 3DGS Render`.
 
-## Use
+## Use the Free CC0 Library
+
+1. Open the `Free CC0 Library` section of the Mint panel.
+2. Type what you need, for example `realistic car`, and press Enter or click
+   `Search`. The first search downloads the free catalog (about 8.5 MB); later
+   searches are instant and work offline for a day.
+3. Click `Import GLB` on a result. The model is downloaded once and cached.
+4. Use the link button next to a model to open its page on mint.gg for more
+   formats and details.
+
+## Use Your Mint Assets
 
 1. Click `Log In` and complete the Mint sign-in flow in your browser.
 2. Click `Refresh` if your assets do not appear right away.
@@ -72,14 +88,11 @@ current viewport.
 ## Links
 
 - Mint: https://mint.gg
-- Best AI 3D Model Generator Right Now (Dec 2026): https://mint.gg/best-ai-3d-model-generators
-- Meshy vs Tripo vs Rodin vs Hunyuan3D vs Mint Modeler: https://mint.gg/compare/meshy-vs-tripo-vs-rodin-vs-hunyuan3d
-- Measured 4-generator ISS GLB study: https://mint.gg/compare/mint-vs-meshy-tripo-rodin
+- Create a free Mint API key (5,000 Welcome Credits on signup): https://platform.mint.gg/api-keys?utm_source=github&utm_medium=blender_readme
+- Browser 3D Model API Playground (build cURL/TypeScript/Python calls): https://mint.gg/3d-model-api-playground?utm_source=github&utm_medium=blender_readme
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
-- Blender realistic prop 3D prompt templates: https://mint.gg/prompts/blender-photorealistic-prop-prompts
-- AI 3D Prompt Library (1,200 free Basic + 600 Premium PBR blueprints): https://mint.gg/prompts
-- Free CC0 3D models for Blender (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): https://mint.gg/free-3d-models-for-blender (all 8,500+ models: https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
+- Free CC0 GLB 3D models (direct download, no account): https://mint.gg/free-3d-models?ref=github-mint-blender-addon
 - Connect Mint MCP to Claude, ChatGPT, Codex & Cursor: https://docs.mint.gg/integrations/mcp
 - What is a GLB file?: https://docs.mint.gg/guides/what-is-a-glb-file
 - Kiri Engine 3DGS Render:

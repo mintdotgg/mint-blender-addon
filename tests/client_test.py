@@ -1,6 +1,6 @@
 import json
 import unittest
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 from mint_blender_asset_browser.client import MintApiError, MintBlenderClient
 from mint_blender_asset_browser.config import MintBlenderConfig
@@ -170,6 +170,48 @@ class ClientTest(unittest.TestCase):
             str(raised.exception),
             "The Mint OAuth bearer token is invalid or expired.",
         )
+
+    def test_http_error_appends_how_to_fix_when_present(self):
+        def urlopen(request, timeout):
+            response = FakeResponse(
+                402,
+                {
+                    "title": "Billing action required",
+                    "detail": "Not enough Credits.",
+                    "how_to_fix": "Add Credits at https://mint.gg/packs.",
+                },
+            )
+            raise HTTPError(request.full_url, 402, "Payment Required", {}, response)
+
+        client = MintBlenderClient(
+            MintBlenderConfig(api_base_url="https://mint.test/api/blender/v1"),
+            urlopen=urlopen,
+        )
+
+        with self.assertRaises(MintApiError) as raised:
+            client.me("access_123")
+
+        self.assertEqual(raised.exception.status, 402)
+        self.assertEqual(
+            str(raised.exception),
+            "Not enough Credits. (Add Credits at https://mint.gg/packs.)",
+        )
+
+    def test_network_url_error_raises_actionable_api_error(self):
+        def urlopen(request, timeout):
+            raise URLError("Name or service not known")
+
+        client = MintBlenderClient(
+            MintBlenderConfig(api_base_url="https://mint.test/api/blender/v1"),
+            urlopen=urlopen,
+        )
+
+        with self.assertRaises(MintApiError) as raised:
+            client.me("access_123")
+
+        self.assertEqual(raised.exception.status, 0)
+        self.assertIn("Could not reach Mint", str(raised.exception))
+        self.assertIn("https://docs.mint.gg/integrations/blender-addon", str(raised.exception))
 
 
 if __name__ == "__main__":

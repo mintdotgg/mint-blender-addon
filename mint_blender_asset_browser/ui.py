@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 import webbrowser
 import threading
-from typing import Any, Callable, Iterable, Optional
+from typing import Any, Callable, Optional
 
 from .browser import AssetBrowserState
 from .cache import AssetCache
@@ -21,6 +21,7 @@ from .auth import (
     exchange_authorization_code,
     exchange_refresh_token,
 )
+from .free_library import FreeCatalogStore, FreeLibraryState, format_size
 from .importer import ImportUnsupportedError, import_model_asset
 from .kiri_bridge import (
     KiriBridgeError,
@@ -49,6 +50,10 @@ except ImportError:
     bpy = None
 
 RUNTIME_STATE = AssetBrowserState()
+FREE_LIBRARY_STATE = FreeLibraryState()
+FREE_LIBRARY_QUERY_PROP = "mint_free_library_query"
+MINT_FREE_LIBRARY_CREDIT_URL = "https://mint.gg/free-3d-models?utm_source=blender_addon&utm_medium=free_library"
+_FREE_LIBRARY_TIMER_REGISTERED = False
 _THUMBNAIL_PREVIEWS: Any = None
 _WORLD_SPLAT_IMPORT_JOB: Any = None
 _SHOW_ACTIVE_SPLAT_SECTION = True
@@ -58,6 +63,10 @@ _ACTIVE_SPLAT_AUTO_UPDATE_LAST_SIGNATURE: Optional[tuple[Any, ...]] = None
 _ACTIVE_SPLAT_AUTO_UPDATE_TIMER_REGISTERED = False
 _ACTIVE_SPLAT_AUTO_UPDATE_INTERVAL_SECONDS = 3.0
 KIRI_DOWNLOAD_URL = "https://github.com/Kiri-Innovation/3dgs-render-blender-addon"
+MINT_CREATE_URL = "https://mint.gg/chat?utm_source=blender_addon&utm_medium=empty_state"
+MINT_FREE_LIBRARY_URL = "https://mint.gg/free-3d-models?utm_source=blender_addon&utm_medium=empty_state"
+MINT_API_KEYS_URL = "https://platform.mint.gg/api-keys?utm_source=blender_addon&utm_medium=empty_state"
+MINT_BLENDER_DOCS_URL = "https://docs.mint.gg/integrations/blender-addon?utm_source=blender_addon&utm_medium=panel_help"
 BRAND_ICON_PATH = Path(__file__).resolve().parent / "assets" / "mint_icon_mint.png"
 BRAND_ICON_PREVIEW_KEY = "mint_brand_icon"
 BRAND_ICON_SCALE = 1.0
@@ -335,33 +344,35 @@ def _complete_oauth(
     token_store: RefreshTokenStore,
     callback: LoopbackCallbackServer,
     controller: OAuthController,
+    connection_generation: int,
 ) -> None:
+    state = RUNTIME_STATE
     try:
         session = controller.pending_session
         if session is None:
             return
         code = callback.wait_for_callback(session.state)
+        if not state.is_current_connection(connection_generation):
+            return
         token = exchange_authorization_code(
             config,
             code=code,
             code_verifier=session.verifier,
             redirect_uri=session.redirect_uri,
         )
-        if token.refresh_token:
-            token_store.save(
-                StoredRefreshToken(
-                    refresh_token=token.refresh_token,
-                    client_id=config.client_id,
-                    token_url=config.oauth_token_url,
-                )
-            )
-        RUNTIME_STATE.set_connected(token.access_token)
+        committed = state.commit_connection(
+            connection_generation,
+            token.access_token,
+            (lambda: _save_refresh_token(config, token_store, token.refresh_token)) if token.refresh_token else None,
+        )
+        if committed is None:
+            return
         try:
-            RUNTIME_STATE.refresh(MintBlenderClient(config))
+            state.refresh(MintBlenderClient(config))
         except Exception as error:
-            RUNTIME_STATE.status = "Connected; refresh failed: %s" % error
+            state.set_status_if_current(committed, "Connected; refresh failed: %s" % error)
     except Exception as error:
-        RUNTIME_STATE.status = "Mint authorization failed: %s" % error
+        state.set_status_if_current(connection_generation, "Mint authorization failed: %s" % error)
     finally:
         callback.close()
 
@@ -721,6 +732,14 @@ def _draw_account_section(layout: Any, state: AssetBrowserState) -> None:
     row.operator("mint_asset_browser.disconnect", text="Log Out")
     row.operator("mint_asset_browser.refresh", text="Refresh")
     box.label(text=state.status)
+    normalized_status = (state.status or "").lower()
+    if any(token in normalized_status for token in ("failed", "error", "reconnect")):
+        help_op = box.operator(
+            "wm.url_open",
+            text="Setup & Troubleshooting Guide",
+            icon="HELP",
+        )
+        help_op.url = MINT_BLENDER_DOCS_URL
 
 
 def _draw_active_splat_section(layout: Any) -> None:
@@ -732,6 +751,30 @@ def _draw_active_splat_section(layout: Any) -> None:
     )
     if _SHOW_ACTIVE_SPLAT_SECTION:
         draw_active_splat_panel(layout)
+
+
+def _draw_empty_assets_cta(layout: Any, state: AssetBrowserState, kind_label: str) -> None:
+    if not state.access_token:
+        layout.label(text="Sign in above to load your Mint assets.")
+        create_op = layout.operator(
+            "wm.url_open",
+            text="Create free Mint account (5,000 Credits)",
+            icon="URL",
+        )
+        create_op.url = MINT_CREATE_URL
+        links = layout.row(align=True)
+        free_op = links.operator("wm.url_open", text="Free CC0 Models", icon="URL")
+        free_op.url = MINT_FREE_LIBRARY_URL
+        api_op = links.operator("wm.url_open", text="API Keys", icon="URL")
+        api_op.url = MINT_API_KEYS_URL
+        return
+
+    layout.label(text=f"No {kind_label} yet. Generate one on Mint, then click Refresh.")
+    actions = layout.row(align=True)
+    create_op = actions.operator("wm.url_open", text="Create on Mint", icon="URL")
+    create_op.url = MINT_CREATE_URL
+    free_op = actions.operator("wm.url_open", text="Free CC0 Models", icon="URL")
+    free_op.url = MINT_FREE_LIBRARY_URL
 
 
 def _draw_assets_section(layout: Any, state: AssetBrowserState) -> None:
@@ -750,14 +793,17 @@ def _draw_assets_section(layout: Any, state: AssetBrowserState) -> None:
     tab_row.operator("mint_asset_browser.show_worlds", text="Worlds")
     tab_row.operator("mint_asset_browser.show_packs", text="Packs")
 
-    rows: Iterable[dict]
+    rows: list[dict]
     if state.active_tab == "packs":
         selected_pack = state.selected_pack()
         if selected_pack:
             header = box.row(align=True)
             header.operator("mint_asset_browser.back_to_packs", text="", icon="TRIA_LEFT")
             header.label(text=_asset_name(selected_pack))
-            rows = state.pack_models(selected_pack)
+            rows = list(state.pack_models(selected_pack))
+            if not rows:
+                _draw_empty_assets_cta(box, state, "pack models")
+                return
             for asset in rows:
                 _draw_asset(
                     box,
@@ -766,7 +812,10 @@ def _draw_assets_section(layout: Any, state: AssetBrowserState) -> None:
                     thumbnail_loader=_thumbnail_icon_id if bpy is not None else None,
                 )
         else:
-            rows = state.filtered_packs()
+            rows = list(state.filtered_packs())
+            if not rows:
+                _draw_empty_assets_cta(box, state, "asset packs")
+                return
             for pack in rows:
                 _draw_pack(
                     box,
@@ -776,7 +825,10 @@ def _draw_assets_section(layout: Any, state: AssetBrowserState) -> None:
         return
 
     is_model = state.active_tab == "models"
-    rows = state.filtered_models() if is_model else state.filtered_worlds()
+    rows = list(state.filtered_models() if is_model else state.filtered_worlds())
+    if not rows:
+        _draw_empty_assets_cta(box, state, "3D models" if is_model else "worlds")
+        return
     world_import_available = True if is_model else _kiri_ready_for_ui()
     for asset in rows:
         _draw_asset(
@@ -788,8 +840,76 @@ def _draw_assets_section(layout: Any, state: AssetBrowserState) -> None:
         )
 
 
+def _draw_free_model(layout: Any, model: dict, thumbnail_loader: Optional[ThumbnailLoader] = None) -> None:
+    box = layout.box()
+    thumbnail_icon_id = thumbnail_loader(model) if thumbnail_loader else None
+    if thumbnail_icon_id is not None:
+        box.template_icon(icon_value=thumbnail_icon_id, scale=ASSET_THUMBNAIL_SCALE)
+    box.label(text=_asset_name(model))
+    box.label(text=format_size(model))
+    action_row = box.row(align=True)
+    op = action_row.operator("mint_asset_browser.import_free_model", text="Import GLB")
+    op.asset_id = str(model.get("id"))
+    if model.get("mintUrl"):
+        link = action_row.operator("mint_asset_browser.open_in_mint", text="", icon="LINKED")
+        link.url = str(model["mintUrl"])
+
+
+def _draw_free_library_section(
+    layout: Any,
+    state: FreeLibraryState = FREE_LIBRARY_STATE,
+    window_manager: Any = None,
+) -> None:
+    _draw_section_toggle(layout, "Free CC0 Library", "free_library", state.show_section)
+    if not state.show_section:
+        return
+
+    box = layout.box()
+    search_row = box.row(align=True)
+    if window_manager is not None and hasattr(window_manager, FREE_LIBRARY_QUERY_PROP):
+        search_row.prop(window_manager, FREE_LIBRARY_QUERY_PROP, text="", icon="VIEWZOOM")
+    search_row.operator("mint_asset_browser.free_library_search", text="Search")
+    box.label(text=state.status)
+    for model in state.results:
+        _draw_free_model(
+            box,
+            model,
+            thumbnail_loader=_thumbnail_icon_id if bpy is not None else None,
+        )
+    if state.results:
+        credit = box.operator("wm.url_open", text="Browse all free models on mint.gg", icon="URL")
+        credit.url = MINT_FREE_LIBRARY_CREDIT_URL
+
+
+def _poll_free_library_load() -> Optional[float]:
+    global _FREE_LIBRARY_TIMER_REGISTERED
+    if FREE_LIBRARY_STATE.loading:
+        return 0.5
+    _FREE_LIBRARY_TIMER_REGISTERED = False
+    _redraw_mint_ui()
+    return None
+
+
+def search_free_library(query: str, state: FreeLibraryState = FREE_LIBRARY_STATE) -> None:
+    """Search loaded models now, or load the public catalog in the background first."""
+    global _FREE_LIBRARY_TIMER_REGISTERED
+    state.query = query
+    if state.loaded:
+        state.run_search(query)
+        return
+    config = MintBlenderConfig.from_env()
+    store = FreeCatalogStore(config.cache_dir / "free-library" / "catalog.json")
+    started = state.start_load(store, config)
+    timers = getattr(getattr(bpy, "app", None), "timers", None)
+    if started and timers is not None and not _FREE_LIBRARY_TIMER_REGISTERED:
+        timers.register(_poll_free_library_load, first_interval=0.5)
+        _FREE_LIBRARY_TIMER_REGISTERED = True
+
+
 def draw_asset_browser(layout: Any, state: AssetBrowserState = RUNTIME_STATE) -> None:
     _draw_account_section(layout, state)
+    window_manager = getattr(getattr(bpy, "context", None), "window_manager", None) if bpy is not None else None
+    _draw_free_library_section(layout, FREE_LIBRARY_STATE, window_manager)
     _draw_active_splat_section(layout)
     _draw_assets_section(layout, state)
 
@@ -812,17 +932,24 @@ def _restore_access_token_from_store(
     config: MintBlenderConfig,
     state: AssetBrowserState,
     store: RefreshTokenStore,
-) -> None:
+) -> Optional[int]:
+    generation = state.connection_generation()
     stored = store.load()
     if not stored:
         raise MintApiError(401, "Connect Mint and try again.") from None
     if stored.client_id != config.client_id or stored.token_url != config.oauth_token_url:
         raise MintApiError(401, "Reconnect Mint for this local Blender session.") from None
 
-    token = exchange_refresh_token(config, stored.refresh_token)
-    if token.refresh_token:
-        _save_refresh_token(config, store, token.refresh_token)
-    state.set_connected(token.access_token)
+    try:
+        token = exchange_refresh_token(config, stored.refresh_token)
+    except Exception:
+        if not state.is_current_connection(generation):
+            return None
+        raise
+    return state.commit_connection(
+        generation, token.access_token,
+        (lambda: _save_refresh_token(config, store, token.refresh_token)) if token.refresh_token else None,
+    )
 
 
 def refresh_with_stored_token(
@@ -833,16 +960,34 @@ def refresh_with_stored_token(
 ) -> None:
     store = token_store or RefreshTokenStore(config.token_store_path)
     api_client = client or MintBlenderClient(config)
-    if state.access_token:
-        try:
-            state.refresh(api_client)
-            return
-        except MintApiError as error:
-            if error.status != 401:
-                raise
+    generation = state.connection_generation()
+    try:
+        if state.access_token:
+            try:
+                state.refresh(api_client)
+                return
+            except MintApiError as error:
+                if error.status != 401:
+                    raise
 
-    _restore_access_token_from_store(config, state, store)
-    state.refresh(api_client)
+        committed = _restore_access_token_from_store(config, state, store)
+        if committed is None:
+            return
+        generation = committed
+        state.refresh(api_client)
+    except Exception as error:
+        state.set_status_if_current(generation, "Refresh failed: %s" % error)
+        raise
+
+
+def disconnect_mint(
+    config: MintBlenderConfig,
+    state: Optional[AssetBrowserState] = None,
+    token_store: Optional[RefreshTokenStore] = None,
+) -> None:
+    current = state if state is not None else RUNTIME_STATE
+    store = token_store or RefreshTokenStore(config.token_store_path)
+    current.disconnect(clear_credentials=store.clear)
 
 
 if bpy is not None:
@@ -862,6 +1007,8 @@ if bpy is not None:
                 _SHOW_ACTIVE_SPLAT_SECTION = not _SHOW_ACTIVE_SPLAT_SECTION
             elif self.section == "assets":
                 RUNTIME_STATE.show_assets_section = not RUNTIME_STATE.show_assets_section
+            elif self.section == "free_library":
+                FREE_LIBRARY_STATE.show_section = not FREE_LIBRARY_STATE.show_section
             return {"FINISHED"}
 
     class MINT_OT_connect(bpy.types.Operator):  # type: ignore
@@ -872,12 +1019,15 @@ if bpy is not None:
         def execute(self, context):  # type: ignore
             config = MintBlenderConfig.from_env()
             token_store = RefreshTokenStore(config.token_store_path)
+            RUNTIME_STATE.begin_connection_attempt()
             try:
                 refresh_with_stored_token(config, token_store=token_store)
                 return {"FINISHED"}
             except Exception:
                 pass
 
+            disconnect_mint(config, token_store=token_store)
+            generation = RUNTIME_STATE.connection_generation()
             controller = OAuthController(
                 config,
                 token_store,
@@ -892,10 +1042,10 @@ if bpy is not None:
             )
             threading.Thread(
                 target=_complete_oauth,
-                args=(config, token_store, callback, controller),
+                args=(config, token_store, callback, controller, generation),
                 daemon=True,
             ).start()
-            RUNTIME_STATE.status = "Mint authorization opened in browser"
+            RUNTIME_STATE.set_status_if_current(generation, "Mint authorization opened in browser")
             return {"FINISHED"}
 
     class MINT_OT_disconnect(bpy.types.Operator):  # type: ignore
@@ -905,8 +1055,7 @@ if bpy is not None:
 
         def execute(self, context):  # type: ignore
             config = MintBlenderConfig.from_env()
-            OAuthController(config, RefreshTokenStore(config.token_store_path)).disconnect()
-            RUNTIME_STATE.disconnect()
+            disconnect_mint(config)
             return {"FINISHED"}
 
     class MINT_OT_refresh(bpy.types.Operator):  # type: ignore
@@ -918,8 +1067,8 @@ if bpy is not None:
             config = MintBlenderConfig.from_env()
             try:
                 refresh_with_stored_token(config)
-            except Exception as error:
-                RUNTIME_STATE.status = "Refresh failed: %s" % error
+            except Exception:
+                # The refresh helper publishes errors only to its current connection.
                 return {"CANCELLED"}
             return {"FINISHED"}
 
@@ -1013,6 +1162,37 @@ if bpy is not None:
                 RUNTIME_STATE.status = "Import failed: %s" % error
                 return {"CANCELLED"}
             RUNTIME_STATE.status = "Imported %s" % _asset_name(model)
+            return {"FINISHED"}
+
+    class MINT_OT_free_library_search(bpy.types.Operator):  # type: ignore
+        bl_idname = "mint_asset_browser.free_library_search"
+        bl_label = "Search Free CC0 Models"
+        bl_description = "Search Mint's free CC0 3D model library (no account needed)"
+
+        def execute(self, context):  # type: ignore
+            query = getattr(context.window_manager, FREE_LIBRARY_QUERY_PROP, "")
+            search_free_library(query)
+            return {"FINISHED"}
+
+    class MINT_OT_import_free_model(bpy.types.Operator):  # type: ignore
+        bl_idname = "mint_asset_browser.import_free_model"
+        bl_label = "Import Free CC0 Model"
+        bl_description = "Download this free CC0 model as GLB and import it into Blender"
+
+        asset_id: bpy.props.StringProperty(default="")  # type: ignore
+
+        def execute(self, context):  # type: ignore
+            config = MintBlenderConfig.from_env()
+            model = FREE_LIBRARY_STATE.find(self.asset_id)
+            if not model:
+                FREE_LIBRARY_STATE.status = "Model not found. Search again."
+                return {"CANCELLED"}
+            try:
+                import_model_asset(model, AssetCache(config.cache_dir / "free-library"), config=config)
+            except Exception as error:
+                FREE_LIBRARY_STATE.status = "Import failed: %s" % error
+                return {"CANCELLED"}
+            FREE_LIBRARY_STATE.status = "Imported %s (CC0 1.0)" % _asset_name(model)
             return {"FINISHED"}
 
     class MINT_OT_import_world_kiri(bpy.types.Operator):  # type: ignore
@@ -1227,6 +1407,8 @@ if bpy is not None:
         MINT_OT_back_to_packs,
         MINT_OT_open_in_mint,
         MINT_OT_import_model,
+        MINT_OT_free_library_search,
+        MINT_OT_import_free_model,
         MINT_OT_import_world_kiri,
         MINT_OT_activate_splat,
         MINT_OT_set_splat_mode,
@@ -1239,16 +1421,32 @@ else:
     CLASSES = []
 
 
+def _free_library_query_updated(window_manager: Any, context: Any) -> None:
+    search_free_library(getattr(window_manager, FREE_LIBRARY_QUERY_PROP, ""))
+
+
 def register() -> None:
     if bpy is None:
         return
     for cls in CLASSES:
         bpy.utils.register_class(cls)
+    setattr(
+        bpy.types.WindowManager,
+        FREE_LIBRARY_QUERY_PROP,
+        bpy.props.StringProperty(
+            name="Search free models",
+            description="Search Mint's free CC0 3D models, for example: realistic car",
+            default="",
+            update=_free_library_query_updated,
+        ),
+    )
 
 
 def unregister() -> None:
     if bpy is None:
         return
+    if hasattr(bpy.types.WindowManager, FREE_LIBRARY_QUERY_PROP):
+        delattr(bpy.types.WindowManager, FREE_LIBRARY_QUERY_PROP)
     for cls in reversed(CLASSES):
         try:
             bpy.utils.unregister_class(cls)

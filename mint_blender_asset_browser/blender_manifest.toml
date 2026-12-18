@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "mint_blender_asset_browser"
-version = "0.1.0"
+version = "0.2.0"
 name = "Mint Asset Browser"
-tagline = "Browse and import your Mint AI generated assets"
+tagline = "Import 8,500+ free CC0 3D models and your Mint AI assets"
 maintainer = "Mint <hello@mint.gg>"
 type = "add-on"
 website = "https://mint.gg"
@@ -13,5 +13,5 @@ license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 Mint"]
 
 [permissions]
-network = "Authenticate with Mint to access your assets"
-files = "Cache downloaded GLB and PLY files for repeat imports"
+network = "Load the free CC0 catalog and sign in to Mint"
+files = "Cache the free catalog and downloaded GLB and PLY files"

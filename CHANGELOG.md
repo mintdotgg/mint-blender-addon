@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add a Free CC0 Library section: search Mint's 8,500+ free CC0 3D models by name, category or style and import any of them as GLB without a Mint account. The catalog loads from the public `mintdotgg/free-3d-models` GitHub repository, is cached on disk for a day (with an offline fallback), and models download from `cdn.mint.gg`.
+- Add direct onboarding links (Create free Mint account with 5,000 Credits, Free CC0 Models, API Keys, and Setup & Troubleshooting Guide) in the Mint Blender panel.
+- Surface RFC 9457 `how_to_fix` hints, KIRI Engine release URLs, and actionable offline/network error recovery messages in the panel.
+- Return HTTP 400 with recovery guidance on OAuth loopback errors and recover cleanly from corrupt local OAuth token or empty cached asset files via atomic writes.
+
+## 0.1.1 - 2026-11-05
+
+- Keep Log Out and account replacement effective when an earlier login finishes late.
+- Prevent a delayed asset refresh from restoring the previous account's assets.
+
 ## 0.1.0 - 2026-06-10
 
 - Initial public release of the Mint Blender add-on.

@@ -2,6 +2,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 from urllib.parse import parse_qs, urlparse
 
@@ -63,6 +64,30 @@ class OAuthControllerTest(unittest.TestCase):
         callback.close()
 
         self.assertEqual(result["code"], "code_123")
+
+    def test_loopback_callback_returns_400_and_recovery_guide_on_oauth_error(self):
+        callback = LoopbackCallbackServer()
+        result = {}
+
+        def wait():
+            try:
+                callback.wait_for_callback("state_123", timeout_seconds=2)
+            except RuntimeError as exc:
+                result["error"] = str(exc)
+
+        thread = threading.Thread(target=wait)
+        thread.start()
+        with self.assertRaises(HTTPError) as http_ctx:
+            urlopen("%s?error=access_denied" % callback.redirect_uri)
+        body = http_ctx.exception.read().decode("utf-8")
+        http_ctx.exception.close()
+        thread.join(timeout=2)
+        callback.close()
+
+        self.assertEqual(http_ctx.exception.code, 400)
+        self.assertIn("access_denied", body)
+        self.assertIn("https://docs.mint.gg/integrations/blender-addon", body)
+        self.assertEqual(result.get("error"), "OAuth callback failed: access_denied")
 
 
 if __name__ == "__main__":

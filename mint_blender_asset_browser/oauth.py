@@ -55,10 +55,22 @@ class LoopbackCallbackServer:
                     parent.result = OAuthCallbackResult(str(code), str(state))
                 else:
                     parent.error = "missing_code"
+                if parent.error:
+                    self.send_response(400)
+                    self.send_header("Content-Type", "text/plain; charset=utf-8")
+                    self.end_headers()
+                    body = (
+                        "Mint authorization failed (%s). Return to Blender and click Log In to try again, "
+                        "or see https://docs.mint.gg/integrations/blender-addon"
+                    ) % parent.error
+                    self.wfile.write(body.encode("utf-8"))
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "text/plain; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(b"Mint authorization complete. You can return to Blender.")
+                self.wfile.write(
+                    b"Mint authorization complete. You can return to Blender and click Refresh to load your assets."
+                )
 
             def log_message(self, format, *args):  # type: ignore
                 return

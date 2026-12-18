@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+import threading
+from typing import Any, Callable, Dict, List, Optional
 
 
 AssetRecord = Dict[str, Any]
@@ -39,16 +40,21 @@ class AssetBrowserState:
     packs: List[AssetRecord] = field(default_factory=list)
     selected_pack_id: Optional[str] = None
     owner: Optional[AssetRecord] = None
+    _connection_generation: int = field(default=0, init=False, repr=False, compare=False)
+    _connection_lock: Any = field(default_factory=threading.RLock, init=False, repr=False, compare=False)
 
     @property
     def connected(self) -> bool:
         return bool(self.access_token)
 
     def set_connected(self, access_token: str) -> None:
-        self.access_token = access_token
-        self.status = "Connected"
+        with self._connection_lock:
+            self._connection_generation += 1
+            self._clear_connection()
+            self.access_token = access_token
+            self.status = "Connected"
 
-    def disconnect(self) -> None:
+    def _clear_connection(self) -> None:
         self.access_token = None
         self.models = []
         self.worlds = []
@@ -57,22 +63,82 @@ class AssetBrowserState:
         self.owner = None
         self.status = "Disconnected"
 
-    def refresh(self, client: Any, limit: int = 50) -> None:
-        if not self.access_token:
-            self.status = "Connect to Mint first"
-            return
+    def begin_connection_attempt(self) -> int:
+        with self._connection_lock:
+            self._connection_generation += 1
+            return self._connection_generation
 
-        self.owner = client.me(self.access_token)
-        self.models = _page_data(client.list_models(self.access_token, limit=limit))
-        self.worlds = _page_data(client.list_worlds(self.access_token, limit=limit))
-        self.packs = _page_data(client.list_packs(self.access_token, limit=limit))
-        if self.selected_pack_id and not self.selected_pack():
-            self.selected_pack_id = None
-        self.status = "Loaded %d models, %d worlds, and %d packs" % (
-            len(self.models),
-            len(self.worlds),
-            len(self.packs),
-        )
+    def connection_generation(self) -> int:
+        with self._connection_lock:
+            return self._connection_generation
+
+    def is_current_connection(self, generation: int) -> bool:
+        with self._connection_lock:
+            return generation == self._connection_generation
+
+    def set_status_if_current(self, generation: int, status: str) -> None:
+        with self._connection_lock:
+            if generation == self._connection_generation:
+                self.status = status
+
+    def commit_connection(
+        self,
+        generation: int,
+        access_token: str,
+        save_credentials: Optional[Callable[[], None]] = None,
+    ) -> Optional[int]:
+        # Serialize credential persistence and publication with logout. Network
+        # work stays outside this lock, and stale responses never save credentials.
+        with self._connection_lock:
+            if generation != self._connection_generation:
+                return None
+            if save_credentials:
+                save_credentials()
+            self.set_connected(access_token)
+            return self._connection_generation
+
+    def disconnect(self, clear_credentials: Optional[Callable[[], None]] = None) -> None:
+        with self._connection_lock:
+            self._connection_generation += 1
+            self._clear_connection()
+            if clear_credentials:
+                clear_credentials()
+
+    def refresh(self, client: Any, limit: int = 50) -> bool:
+        with self._connection_lock:
+            token = self.access_token
+            generation = self._connection_generation
+            if not token:
+                self.status = "Connect to Mint first"
+                return False
+
+        try:
+            owner = client.me(token)
+            models = _page_data(client.list_models(token, limit=limit))
+            worlds = _page_data(client.list_worlds(token, limit=limit))
+            packs = _page_data(client.list_packs(token, limit=limit))
+        except Exception:
+            if not self.is_current_connection(generation):
+                return False
+            raise
+        with self._connection_lock:
+            if generation != self._connection_generation:
+                return False
+            self.owner, self.models, self.worlds, self.packs = owner, models, worlds, packs
+            if self.selected_pack_id and not self.selected_pack():
+                self.selected_pack_id = None
+            if not models and not worlds and not packs:
+                self.status = (
+                    "No Mint assets yet — generate your first 3D model on mint.gg "
+                    "(5,000 free Welcome Credits), then click Refresh"
+                )
+            else:
+                self.status = "Loaded %d models, %d worlds, and %d packs" % (
+                    len(models),
+                    len(worlds),
+                    len(packs),
+                )
+            return True
 
     def filtered_models(self) -> List[AssetRecord]:
         return [asset for asset in self.models if _matches_search(asset, self.search)]

@@ -136,7 +136,10 @@ def import_model_asset(
     bpy_module: Optional[Any] = None,
 ) -> Path:
     if not model.get("importSupported") or not model.get("importUrl"):
-        raise ImportUnsupportedError("This Mint model does not have a durable GLB")
+        raise ImportUnsupportedError(
+            "This Mint model does not have a durable GLB yet. Wait for generation to finish, "
+            "click Refresh, or check https://mint.gg/assets"
+        )
 
     asset_id = str(model.get("id") or "model")
     import_url = str(model["importUrl"])

@@ -23,6 +23,14 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(manifest["id"], "mint_blender_asset_browser")
         self.assertEqual(manifest["permissions"]["network"].endswith("."), False)
 
+    def test_manifest_rejects_text_blender_would_reject(self):
+        manifest = parse_manifest_file(SOURCE_DIR / "blender_manifest.toml")
+        manifest["permissions"] = dict(manifest["permissions"], network="x" * 65)
+        manifest["tagline"] = "y" * 65
+        errors = validate_manifest(manifest)
+        self.assertTrue(any("permissions.network" in error for error in errors))
+        self.assertTrue(any("tagline must be 64" in error for error in errors))
+
     def test_source_tree_has_required_extension_files(self):
         self.assertEqual(validate_source_tree(SOURCE_DIR), [])
 

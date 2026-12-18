@@ -145,7 +145,12 @@ class RefreshTokenStore:
     def load(self) -> Optional[StoredRefreshToken]:
         if not self.path.exists():
             return None
-        data = json.loads(self.path.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError):
+            return None
+        if not isinstance(data, dict):
+            return None
         refresh_token = data.get("refresh_token")
         client_id = data.get("client_id")
         token_url = data.get("token_url")

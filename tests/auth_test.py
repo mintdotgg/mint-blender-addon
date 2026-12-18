@@ -40,6 +40,19 @@ class AuthTest(unittest.TestCase):
 
         self.assertIsNone(config.ca_cert_file)
 
+    def test_config_ignores_blank_or_whitespace_env_overrides(self):
+        config = MintBlenderConfig.from_env(
+            {
+                "MINT_BLENDER_API_BASE_URL": "   ",
+                "MINT_BLENDER_CLIENT_ID": "",
+                "MINT_BLENDER_CA_CERT_FILE": "  ",
+            }
+        )
+
+        self.assertEqual(config.api_base_url, MintBlenderConfig.api_base_url)
+        self.assertEqual(config.client_id, MintBlenderConfig.client_id)
+        self.assertIsNone(config.ca_cert_file)
+
     def test_pkce_pair_uses_s256_challenge(self):
         pair = generate_pkce_pair()
 
@@ -92,6 +105,17 @@ class AuthTest(unittest.TestCase):
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
             store.clear()
+            self.assertIsNone(store.load())
+
+    def test_refresh_token_store_recovers_gracefully_from_corrupt_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "oauth.json"
+            store = RefreshTokenStore(path)
+
+            path.write_text("{not valid json", encoding="utf-8")
+            self.assertIsNone(store.load())
+
+            path.write_text('["unexpected", "list"]', encoding="utf-8")
             self.assertIsNone(store.load())
 
     def test_exchange_authorization_code_posts_pkce_token_request(self):

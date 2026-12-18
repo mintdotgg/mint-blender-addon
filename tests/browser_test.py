@@ -123,6 +123,27 @@ class BrowserStateTest(unittest.TestCase):
         self.assertIsNone(state.selected_pack_id)
         self.assertEqual(state.status, "Disconnected")
 
+    def test_refresh_guides_new_user_when_library_is_empty(self):
+        class EmptyClient:
+            def me(self, access_token):
+                return {"walletAddress": "0xNewUser"}
+
+            def list_models(self, access_token, limit=50, cursor=None):
+                return {"data": [], "pagination": {"nextCursor": None, "hasMore": False}}
+
+            def list_worlds(self, access_token, limit=50, cursor=None):
+                return {"data": [], "pagination": {"nextCursor": None, "hasMore": False}}
+
+            def list_packs(self, access_token, limit=50, cursor=None):
+                return {"data": [], "pagination": {"nextCursor": None, "hasMore": False}}
+
+        state = AssetBrowserState()
+        state.set_connected("access_123")
+        state.refresh(EmptyClient())
+
+        self.assertIn("5,000 free Welcome Credits", state.status)
+        self.assertIn("Refresh", state.status)
+
 
 if __name__ == "__main__":
     unittest.main()

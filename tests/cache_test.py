@@ -27,6 +27,16 @@ class AssetCacheTest(unittest.TestCase):
             self.assertTrue(cache.exists("model_1", "https://cdn.mint.gg/model.glb"))
             self.assertEqual(path.read_bytes(), b"glb")
 
+    def test_exists_returns_false_for_empty_truncated_cache_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = AssetCache(Path(tmp))
+            path = cache.path_for("model_empty", "https://cdn.mint.gg/empty.glb")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"")
+
+            self.assertTrue(path.exists())
+            self.assertFalse(cache.exists("model_empty", "https://cdn.mint.gg/empty.glb"))
+
 
 if __name__ == "__main__":
     unittest.main()

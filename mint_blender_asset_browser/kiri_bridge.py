@@ -188,7 +188,8 @@ def _configure_kiri_import(bpy_ref: Any) -> None:
     props = getattr(scene, "sna_dgs_scene_properties", None)
     if props is None:
         raise KiriBridgeUnavailableError(
-            "Install and enable KIRI Engine 3DGS Render to import worlds"
+            "Install and enable KIRI Engine 3DGS Render to import worlds "
+            "(https://github.com/Kiri-Innovation/3dgs-render-blender-addon/releases)"
         )
 
     _set_prop(props, "import_face_vert", "Verts")
@@ -594,7 +595,8 @@ def _import_with_kiri(
 ) -> None:
     if not kiri_ready(bpy_ref):
         raise KiriBridgeUnavailableError(
-            "Install and enable KIRI Engine 3DGS Render to import worlds"
+            "Install and enable KIRI Engine 3DGS Render to import worlds "
+            "(https://github.com/Kiri-Innovation/3dgs-render-blender-addon/releases)"
         )
 
     configure_start = time.monotonic()

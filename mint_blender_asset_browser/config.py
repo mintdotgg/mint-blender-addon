@@ -34,17 +34,25 @@ class MintBlenderConfig:
     @classmethod
     def from_env(cls, environ: Optional[Mapping[str, str]] = None) -> "MintBlenderConfig":
         env = environ or os.environ
-        ca_cert_file = env.get("MINT_BLENDER_CA_CERT_FILE")
+
+        def read_non_empty(key: str, default: str) -> str:
+            raw = env.get(key)
+            if raw is None:
+                return default
+            cleaned = raw.strip()
+            return cleaned or default
+
+        raw_ca_cert = (env.get("MINT_BLENDER_CA_CERT_FILE") or "").strip()
         return cls(
-            api_base_url=env.get("MINT_BLENDER_API_BASE_URL", cls.api_base_url),
-            oauth_authorize_url=env.get(
+            api_base_url=read_non_empty("MINT_BLENDER_API_BASE_URL", cls.api_base_url),
+            oauth_authorize_url=read_non_empty(
                 "MINT_BLENDER_OAUTH_AUTHORIZE_URL",
                 cls.oauth_authorize_url,
             ),
-            oauth_token_url=env.get(
+            oauth_token_url=read_non_empty(
                 "MINT_BLENDER_OAUTH_TOKEN_URL",
                 cls.oauth_token_url,
             ),
-            client_id=env.get("MINT_BLENDER_CLIENT_ID", cls.client_id),
-            ca_cert_file=Path(ca_cert_file).expanduser() if ca_cert_file else None,
+            client_id=read_non_empty("MINT_BLENDER_CLIENT_ID", cls.client_id),
+            ca_cert_file=Path(raw_ca_cert).expanduser() if raw_ca_cert else None,
         )

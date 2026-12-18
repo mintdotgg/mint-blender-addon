@@ -39,7 +39,10 @@ def ensure_safe_url(url: str) -> str:
     if parsed.scheme == "http" and _is_local_http_host(parsed.hostname):
         return url
 
-    raise UnsafeUrlError("Unsupported URL scheme for Mint Blender add-on: %s" % parsed.scheme)
+    raise UnsafeUrlError(
+        "Unsupported URL scheme for Mint Blender add-on: %s "
+        "(use https:// or local http://localhost / http://127.0.0.1)" % parsed.scheme
+    )
 
 
 def _relax_strict_x509_verification(context: ssl.SSLContext) -> ssl.SSLContext:

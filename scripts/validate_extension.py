@@ -89,6 +89,11 @@ def validate_manifest(manifest: Dict[str, Any]) -> List[str]:
     tagline = manifest.get("tagline")
     if isinstance(tagline, str) and tagline.endswith("."):
         errors.append("tagline should not end with punctuation")
+    if isinstance(tagline, str) and len(tagline) > 64:
+        errors.append("tagline must be 64 characters or fewer (Blender rejects longer)")
+    for reason_key, reason in (manifest.get("permissions") or {}).items():
+        if isinstance(reason, str) and len(reason) > 64:
+            errors.append("permissions.%s must be 64 characters or fewer (Blender rejects longer)" % reason_key)
     license_values = manifest.get("license")
     if not isinstance(license_values, list) or not license_values:
         errors.append("license must be a non-empty list")
