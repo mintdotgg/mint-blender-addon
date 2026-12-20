@@ -92,10 +92,12 @@ current viewport.
 - Browser 3D Model API Playground (build cURL/TypeScript/Python calls): https://mint.gg/3d-model-api-playground?utm_source=github&utm_medium=blender_readme
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
-- Free CC0 3D models for Blender (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): https://mint.gg/free-3d-models/for/blender?ref=github-mint-blender-addon (all 8,500+ models: https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
+- Free CC0 3D models (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): [Blender](https://mint.gg/free-3d-models/for/blender?ref=github-mint-blender-addon) · [Three.js](https://mint.gg/free-3d-models/for/three-js?ref=github-mint-blender-addon) · [STL (3D printing)](https://mint.gg/free-3d-models/format/stl?ref=github-mint-blender-addon) · [All 8,500+ models](https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
 - 3D Model Generation MCP Server (pair with Blender MCP; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/3d-mcp-server (comparison & GLB scale guide: https://mint.gg/guides/blender-mcp · docs: https://docs.mint.gg/integrations/mcp)
 - Image to 3D (turn reference photos into textured Blender GLBs; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/free-image-to-3d
-- Free browser GLB to FBX converter & 3D Viewer (local, no upload, no account): https://mint.gg/glb-to-fbx · https://mint.gg/3d-viewer
+- Free local browser inspection & conversion tools (no upload, no account): [3D Viewer](https://mint.gg/3d-viewer) · [FBX Viewer](https://mint.gg/fbx-viewer) · [3MF Viewer](https://mint.gg/3mf-viewer) · [glTF Validator](https://mint.gg/gltf-validator) · [Polygon Reducer](https://mint.gg/polygon-reducer) · [GLB to FBX](https://mint.gg/glb-to-fbx) · [glTF to FBX](https://mint.gg/gltf-to-fbx) · [OBJ to GLB](https://mint.gg/obj-to-glb) · [GLB to STL](https://mint.gg/glb-to-stl) · [STL Repair](https://mint.gg/stl-repair) · [Voxelizer](https://mint.gg/voxelizer)
+- Free local 3D-print makers (no upload, no account): [Gridfinity Generator](https://mint.gg/gridfinity-generator) · [Lithophane Maker](https://mint.gg/lithophane-maker) · [JPG to STL](https://mint.gg/jpg-to-stl)
+- Game-Ready Assets Checklist (polycounts, scale, PBR, and export checks): https://mint.gg/game-ready-assets
 - What is a GLB file?: https://docs.mint.gg/guides/what-is-a-glb-file
 - Kiri Engine 3DGS Render:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
