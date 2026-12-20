@@ -15,7 +15,7 @@ The Mint add-on adds a small Mint panel to Blender's 3D View sidebar:
 ## Requirements
 
 - Blender 4.2 or newer
-- A Mint account: https://mint.gg (new accounts include 5,000 free Welcome Credits, no credit card required)
+- Optional Mint account (required only for **My Mint Assets** or paid Credits AI generation — Low builds use up to 2,000 Credits; Credit Packs from $5; the **Free CC0 Library** needs no account): https://mint.gg
 - Kiri Engine 3DGS Render for viewing Mint world splats:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
 
@@ -88,12 +88,14 @@ current viewport.
 ## Links
 
 - Mint: https://mint.gg
-- Create a free Mint API key (5,000 Welcome Credits on signup): https://platform.mint.gg/api-keys?utm_source=github&utm_medium=blender_readme
+- Create a Mint API key (Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://platform.mint.gg/api-keys?utm_source=github&utm_medium=blender_readme
 - Browser 3D Model API Playground (build cURL/TypeScript/Python calls): https://mint.gg/3d-model-api-playground?utm_source=github&utm_medium=blender_readme
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
-- Free CC0 GLB 3D models (direct download, no account): https://mint.gg/free-3d-models?ref=github-mint-blender-addon
-- Connect Mint MCP to Claude, ChatGPT, Codex & Cursor: https://docs.mint.gg/integrations/mcp
+- Free CC0 3D models for Blender (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): https://mint.gg/free-3d-models/for/blender?ref=github-mint-blender-addon (all 8,500+ models: https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
+- 3D Model Generation MCP Server (pair with Blender MCP; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/3d-mcp-server (comparison & GLB scale guide: https://mint.gg/guides/blender-mcp · docs: https://docs.mint.gg/integrations/mcp)
+- Image to 3D (turn reference photos into textured Blender GLBs; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/free-image-to-3d
+- Free browser GLB to FBX converter & 3D Viewer (local, no upload, no account): https://mint.gg/glb-to-fbx · https://mint.gg/3d-viewer
 - What is a GLB file?: https://docs.mint.gg/guides/what-is-a-glb-file
 - Kiri Engine 3DGS Render:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
