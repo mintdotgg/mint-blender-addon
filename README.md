@@ -56,6 +56,14 @@ models, you can skip this section.
 4. Use the link button next to a model to open its page on mint.gg for more
    formats and details.
 
+## Search the Free CC0 Library from an AI Assistant
+
+If you also use Claude, Cursor, VS Code, or Codex alongside Blender (or pair with Blender MCP), you can search a subset of Mint’s CC0 library without a Mint account by [connecting Mint’s free library MCP](https://mcp.mint.gg/?utm_source=github.com&utm_medium=readme&utm_campaign=blender_addon_mcp#free-library).
+
+> Find three free CC0 wooden chairs in Mint's free library. Preview the one with the fewest triangles and give me its GLB download link. Use existing models only.
+
+For direct MCP setup, use Streamable HTTP (`POST`) at `https://mcp.mint.gg/mcp/library`. Call `search_free_3d_models` with `{"query":"wooden chair","limit":3}`, then pass a returned `slug` to `show_free_3d_model` (`related` results are alternatives). Custom AI 3D generation through `https://mcp.mint.gg/mcp` requires a Mint account and paid Credits.
+
 ## Use Your Mint Assets
 
 1. Click `Log In` and complete the Mint sign-in flow in your browser.
