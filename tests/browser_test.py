@@ -141,7 +141,9 @@ class BrowserStateTest(unittest.TestCase):
         state.set_connected("access_123")
         state.refresh(EmptyClient())
 
-        self.assertIn("5,000 free Welcome Credits", state.status)
+        self.assertIn("mint.gg/packs", state.status)
+        self.assertIn("mint.gg/pricing", state.status)
+        self.assertNotIn("Welcome Credits", state.status)
         self.assertIn("Refresh", state.status)
 
 

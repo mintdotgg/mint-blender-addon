@@ -758,7 +758,7 @@ def _draw_empty_assets_cta(layout: Any, state: AssetBrowserState, kind_label: st
         layout.label(text="Sign in above to load your Mint assets.")
         create_op = layout.operator(
             "wm.url_open",
-            text="Create free Mint account (5,000 Credits)",
+            text="Sign in / Get Mint Credits (from $5)",
             icon="URL",
         )
         create_op.url = MINT_CREATE_URL

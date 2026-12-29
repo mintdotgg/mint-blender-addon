@@ -129,8 +129,9 @@ class AssetBrowserState:
                 self.selected_pack_id = None
             if not models and not worlds and not packs:
                 self.status = (
-                    "No Mint assets yet — generate your first 3D model on mint.gg "
-                    "(5,000 free Welcome Credits), then click Refresh"
+                    "No Mint assets yet. Sign in and add Credits "
+                    "(Packs from $5 at mint.gg/packs or plans at mint.gg/pricing), "
+                    "then click Refresh"
                 )
             else:
                 self.status = "Loaded %d models, %d worlds, and %d packs" % (

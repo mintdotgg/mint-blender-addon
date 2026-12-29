@@ -733,6 +733,7 @@ class UiTest(unittest.TestCase):
                 ui_module.MINT_API_KEYS_URL,
             ],
         )
+        self.assertEqual(open_ops_out[0].text, "Sign in / Get Mint Credits (from $5)")
 
         signed_in = AssetBrowserState()
         signed_in.access_token = "token_123"

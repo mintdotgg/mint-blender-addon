@@ -16,7 +16,7 @@ The Mint add-on adds a small Mint panel to Blender's 3D View sidebar:
 ## Requirements
 
 - Blender 4.2 or newer
-- Optional Mint account (required only for **My Mint Assets** or paid Credits AI generation — Low builds use up to 2,000 Credits; Credit Packs from $5; the **Free CC0 Library** needs no account): https://mint.gg
+- Optional Mint account (required only for **My Mint Assets** or paid Credits AI generation — Low builds use up to 2,000 Credits; one-time [Credit Packs from $5](https://mint.gg/packs) for 5,000 non-expiring Credits, or [Explorer plans ($20/mo or less, 24,000 Credits/mo)](https://mint.gg/pricing); the **Free CC0 Library** needs no account): https://mint.gg
 - Kiri Engine 3DGS Render for viewing Mint world splats:
   https://github.com/Kiri-Innovation/3dgs-render-blender-addon
 
@@ -62,7 +62,7 @@ If you also use Claude, Cursor, VS Code, or Codex alongside Blender (or pair wit
 
 > Find three free CC0 wooden chairs in Mint's free library. Preview the one with the fewest triangles and give me its GLB download link. Use existing models only.
 
-For direct MCP setup, use Streamable HTTP (`POST`) at `https://mcp.mint.gg/mcp/library`. Call `search_free_3d_models` with `{"query":"wooden chair","limit":3}`, then pass a returned `slug` to `show_free_3d_model` (`related` results are alternatives). Or [add Mint Free 3D Models to Claude in 1 click](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint+Free+3D+Models&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp%2Flibrary) (no account). On `https://mcp.mint.gg/mcp`, `search_free_3d_models`, `show_free_3d_model`, and `make_simple_3d_model` (parametric GLB/STL parts) cost 0 Credits; custom AI 3D generation requires a Mint account and paid Credits.
+For direct MCP setup, use Streamable HTTP (`POST`) at `https://mcp.mint.gg/mcp/library`. Call `search_free_3d_models` with `{"query":"wooden chair","limit":3}`, then pass a returned `slug` to `show_free_3d_model` (`related` results are alternatives). Or install in Claude in 1 click: [Mint Free 3D Models](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint%20Free%203D%20Models&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp%2Flibrary) (no account) · [Mint 3D Print Maker](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint%203D%20Print%20Maker&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp%2Fprint) (`https://mcp.mint.gg/mcp/print`, 200+ parametric STL/3MF parts, no account) · [Full Mint MCP](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp). On `https://mcp.mint.gg/mcp`, `search_free_3d_models`, `show_free_3d_model`, and `make_simple_3d_model` cost 0 Credits; custom AI 3D generation requires a Mint account and paid Credits.
 
 ## Use Your Mint Assets
 
@@ -97,13 +97,17 @@ current viewport.
 ## Links
 
 - Mint: https://mint.gg
-- Create a Mint API key (Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://platform.mint.gg/api-keys?utm_source=github&utm_medium=blender_readme
+- Credit Packs & Plans: [One-time Credit Packs from $5](https://mint.gg/packs) (5,000 Credits, never expire, no subscription) · [Compare plans](https://mint.gg/pricing) (Explorer plans $20/mo or less, 24,000 Credits/mo)
+- CC0 3D Model Packs & Asset Vaults: [One-time bundles ($19–$49, no subscription)](https://mint.gg/bundles)
+- Custom 3D Modeling Service: [mint.gg/3d-modeling-service](https://mint.gg/3d-modeling-service) ($79 one custom model with preview before payment · $490 ten-pack · $990 25-pack · $990/mo Studio)
+- Free 3D Print Maker MCP (no account, 200+ parametric STL/3MF parts): `https://mcp.mint.gg/mcp/print` · [Add to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint%203D%20Print%20Maker&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp%2Fprint)
+- Create a Mint API key (Mint account + paid Credits; Low builds use up to 2,000 Credits; [Credit Packs from $5](https://mint.gg/packs)): https://platform.mint.gg/api-keys?utm_source=github&utm_medium=blender_readme
 - Browser 3D Model API Playground (build cURL/TypeScript/Python calls): https://mint.gg/3d-model-api-playground?utm_source=github&utm_medium=blender_readme
 - Blender add-on setup guide: https://docs.mint.gg/integrations/blender-addon
 - Blender 3D models workflow guide: https://docs.mint.gg/guides/blender-3d-models
 - Free CC0 3D models (GLB on every model page; direct FBX, OBJ+MTL, STL & USDZ on eligible Mint originals, no account): [free Blender 3D models](https://mint.gg/free-3d-models/for/blender) · [Three.js](https://mint.gg/free-3d-models/for/three-js?ref=github-mint-blender-addon) · [STL (3D printing)](https://mint.gg/free-3d-models/format/stl?ref=github-mint-blender-addon) · [All 9,251 models](https://mint.gg/free-3d-models?ref=github-mint-blender-addon)
-- 3D Model Generation MCP Server (pair with Blender MCP; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/3d-mcp-server (comparison & GLB scale guide: https://mint.gg/guides/blender-mcp · docs: https://docs.mint.gg/integrations/mcp)
-- Image to 3D (turn reference photos into textured Blender GLBs; Mint account + paid Credits; Low builds use up to 2,000 Credits; Credit Packs from $5): https://mint.gg/image-to-3d
+- 3D Model Generation MCP Server (pair with Blender MCP; Mint account + paid Credits; Low builds use up to 2,000 Credits; [Credit Packs from $5](https://mint.gg/packs)): https://mint.gg/3d-mcp-server (comparison & GLB scale guide: https://mint.gg/guides/blender-mcp · docs: https://docs.mint.gg/integrations/mcp)
+- Image to 3D (turn reference photos into textured Blender GLBs; Mint account + paid Credits; Low builds use up to 2,000 Credits; [Credit Packs from $5](https://mint.gg/packs)): https://mint.gg/image-to-3d
 - Free local browser inspection & conversion tools (no upload, no account): [3D Viewer](https://mint.gg/3d-viewer) · [GLB Editor](https://mint.gg/glb-editor) · [FBX Viewer](https://mint.gg/fbx-viewer) · [3MF Viewer](https://mint.gg/3mf-viewer) · [glTF Validator](https://mint.gg/gltf-validator) · [Polygon Reducer](https://mint.gg/polygon-reducer) · [GLB to FBX converter](https://mint.gg/glb-to-fbx) · [GLB to OBJ converter](https://mint.gg/glb-to-obj) · [glTF to FBX](https://mint.gg/gltf-to-fbx) · [OBJ to GLB](https://mint.gg/obj-to-glb) · [GLB to STL converter](https://mint.gg/glb-to-stl) · [free online STL editor](https://mint.gg/stl-editor) · [STL Repair](https://mint.gg/stl-repair) · [Voxelizer](https://mint.gg/voxelizer) · [free 3D design software](https://mint.gg/3d-design-software)
 - Free local 3D-print makers (no upload, no account): [Gridfinity Generator](https://mint.gg/gridfinity-generator) · [Lithophane Maker](https://mint.gg/lithophane-maker) · [JPG to STL](https://mint.gg/jpg-to-stl)
 - Best 3D Tools by Task (modeling, sculpting, CAD, texturing & engines): https://mint.gg/best-3d-tools
