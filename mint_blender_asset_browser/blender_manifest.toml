@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "mint_blender_asset_browser"
-version = "0.2.0"
+version = "0.2.1"
 name = "Mint Asset Browser"
 tagline = "Import 8,500+ free CC0 3D models and your Mint AI assets"
 maintainer = "Mint <hello@mint.gg>"

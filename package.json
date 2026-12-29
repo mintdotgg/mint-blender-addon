@@ -1,6 +1,6 @@
 {
   "name": "mint-blender-addon",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Import 8,500+ free CC0 3D models and your Mint AI assets",
   "license": "GPL-3.0-or-later",
   "scripts": {
