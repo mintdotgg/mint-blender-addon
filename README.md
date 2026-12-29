@@ -62,7 +62,7 @@ If you also use Claude, Cursor, VS Code, or Codex alongside Blender (or pair wit
 
 > Find three free CC0 wooden chairs in Mint's free library. Preview the one with the fewest triangles and give me its GLB download link. Use existing models only.
 
-For direct MCP setup, use Streamable HTTP (`POST`) at `https://mcp.mint.gg/mcp/library`. Call `search_free_3d_models` with `{"query":"wooden chair","limit":3}`, then pass a returned `slug` to `show_free_3d_model` (`related` results are alternatives). Custom AI 3D generation through `https://mcp.mint.gg/mcp` requires a Mint account and paid Credits.
+For direct MCP setup, use Streamable HTTP (`POST`) at `https://mcp.mint.gg/mcp/library`. Call `search_free_3d_models` with `{"query":"wooden chair","limit":3}`, then pass a returned `slug` to `show_free_3d_model` (`related` results are alternatives). Or [add Mint Free 3D Models to Claude in 1 click](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Mint+Free+3D+Models&connectorUrl=https%3A%2F%2Fmcp.mint.gg%2Fmcp%2Flibrary) (no account). On `https://mcp.mint.gg/mcp`, `search_free_3d_models`, `show_free_3d_model`, and `make_simple_3d_model` (parametric GLB/STL parts) cost 0 Credits; custom AI 3D generation requires a Mint account and paid Credits.
 
 ## Use Your Mint Assets
 
